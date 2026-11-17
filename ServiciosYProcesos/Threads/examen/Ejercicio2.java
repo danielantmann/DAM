@@ -27,7 +27,7 @@ public class Ejercicio2 {
                     return "25 ºC";
                 }, executor);
 
-        System.out.println("Temperatura: " + temperatura.join());
+//        System.out.println("Temperatura: " + temperatura.join());
 
         CompletableFuture<String> humedad =
                 CompletableFuture.supplyAsync(() -> {
@@ -39,7 +39,17 @@ public class Ejercicio2 {
                     return "60 %";
                 }, executor);
 
-        System.out.println("Humedad: " + humedad.join());
+//        System.out.println("Humedad: " + humedad.join());
+
+        CompletableFuture<Void> proceso = temperatura
+                .thenCombine(humedad,(temp, hum)->{
+                    return "Temperatura: " + temp + " \nHumedad: " + hum  ;
+                })
+                .thenAccept(texto -> System.out.println(texto));
+
+        proceso.join();
+
+
 
         executor.shutdown();
     }
