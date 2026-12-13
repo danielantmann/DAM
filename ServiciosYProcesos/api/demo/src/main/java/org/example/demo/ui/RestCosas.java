@@ -6,6 +6,8 @@ import org.example.demo.domain.model.Cosa;
 import org.example.demo.domain.useCases.CosasServicios;
 import org.example.demo.domain.useCases.cosa.AddCosaUseCase;
 import org.example.demo.ui.model.CosaPostDTO;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,11 +32,15 @@ public class RestCosas {
     }
 
     @GetMapping("/{id}")
-    public Cosa getCosaById(@PathVariable int id, HttpSession session) {
-        return cosaRepository.findById(id).get();
+    public ResponseEntity<Cosa> getCosaById(@PathVariable int id, HttpSession session) {
+        if (cosaRepository.findById(id).isPresent()) {
+            return new ResponseEntity<>(cosaRepository.findById(id).get(),HttpStatus.OK);
+        }
+        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public Cosa createCosa(@RequestBody CosaPostDTO cosa, HttpSession session) {
         addCosaUseCase.newCosa(new Cosa(0,cosa.userId(),cosa.nombre(),cosa.descripcion()));
         return cosasServicios.newCosa(new Cosa(0,cosa.userId(),cosa.nombre(),cosa.descripcion()));
@@ -46,6 +52,7 @@ public class RestCosas {
     }
 
     @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCosa(@RequestParam int id, HttpSession session) {
         cosaRepository.delete(id,1L);
     }
