@@ -1,0 +1,38 @@
+### 1. Registrar usuario (envía el correo a MailHog con el UUID)
+POST http://localhost:8080/auth/register
+Content-Type: application/json
+
+{
+  "name": "juan",
+  "password": "juan123",
+  "email": "test@test.com",
+  "nombre": "juan"
+}
+
+### 2. Activar cuenta (sustituye CODIGO_AQUI por el token del correo en MailHog o pulsa el enlace directo)
+GET http://localhost:8080/auth/activar?codigo=e563598b-85c4-4adb-9c4c-fefef18e15f4
+
+### 3. Login y guardar cookie de sesión en variable global
+POST http://localhost:8080/auth/login
+Content-Type: application/json
+
+{
+  "name": "juan",
+  "password": "juan123"
+}
+
+> {%
+    client.log(response.headers);
+    const setCookie = response.headers.valuesOf("Set-Cookie");
+    if (setCookie && setCookie.length > 0) {
+        client.global.set("userSession", setCookie[0].split(";")[0]);
+    }
+%}
+
+### 4. Comprobar sesión actual
+GET http://localhost:8080/auth/session
+Cookie: {{userSession}}
+
+### 5. Logout
+POST http://localhost:8080/auth/logout
+Cookie: {{userSession}}

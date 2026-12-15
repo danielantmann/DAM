@@ -1,0 +1,131 @@
+@baseUrl = http://localhost:8080
+
+### ==========================================
+### 1. ENDPOINTS PÚBLICOS (SIN SESIÓN)
+### ==========================================
+
+### Listar todas las canciones (público)
+GET {{baseUrl}}/rest/musica
+
+### Listar canciones agrupadas por género (público)
+GET {{baseUrl}}/rest/musica/por-genero
+
+### Listar todos los géneros (público)
+GET {{baseUrl}}/rest/generos
+
+### Probar endpoint protegido sin sesión -> debe devolver 401
+GET {{baseUrl}}/rest/musica/mias
+
+
+### ==========================================
+### 2. AUTENTICACIÓN - USUARIO NORMAL (oscar)
+### ==========================================
+
+### Login como oscar (guarda la cookie de sesión en IntelliJ HTTP Client)
+# @name loginOscar
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "name": "oscar",
+  "password": "oscar"
+}
+
+### Comprobar sesión activa de oscar
+GET {{baseUrl}}/auth/session
+
+### Mis canciones (logueado como oscar -> Alive, Black, Black Hole Sun)
+GET {{baseUrl}}/rest/musica/mias
+
+### Crear canción como oscar (ajusta "generoId" según el ID real en tu BBDD)
+# @name crearCancionOscar
+POST {{baseUrl}}/rest/musica
+Content-Type: application/json
+
+{
+  "titulo": "Even Flow",
+  "banda": "Pearl Jam",
+  "anio": 1991,
+  "generoId": 2
+}
+
+### Actualizar canción propia de oscar (cambia {id} por el ID creado o existente de oscar)
+PUT {{baseUrl}}/rest/musica/1
+Content-Type: application/json
+
+{
+  "titulo": "Alive (Remastered)",
+  "banda": "Pearl Jam",
+  "anio": 1991,
+  "generoId": 2
+}
+
+### Intentar borrar canción de admin siendo oscar -> debe fallar por permisos (403/400 según tu UseCase)
+DELETE {{baseUrl}}/rest/musica/3
+
+### Consultar usuario por ID
+GET {{baseUrl}}/rest/usuarios/2
+
+### Consultar usuario con sus canciones
+GET {{baseUrl}}/rest/usuarios/2/canciones
+
+### Consultar usuario con canciones agrupadas por género
+GET {{baseUrl}}/rest/usuarios/2/generos-canciones
+
+### Modificar datos de usuario
+PUT {{baseUrl}}/rest/usuarios/2
+Content-Type: application/json
+
+{
+  "username": "oscar",
+  "email": "oscar@example.com",
+  "nombre": "Oscar Actualizado",
+  "password": null,
+  "activado": true
+}
+
+### Logout de oscar
+POST {{baseUrl}}/auth/logout
+
+
+### ==========================================
+### 3. AUTENTICACIÓN - ADMINISTRADOR (admin)
+### ==========================================
+
+### Login como admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "name": "admin",
+  "password": "admin123"
+}
+
+### Listar todos los usuarios (como admin)
+GET {{baseUrl}}/rest/usuarios
+
+### Crear nuevo género (requiere ADMIN)
+POST {{baseUrl}}/rest/generos
+Content-Type: application/json
+
+{
+  "nombre": "Hard Rock"
+}
+
+### Borrar canción como admin (cambia {id} por una canción de prueba para no quedarte sin datos)
+DELETE {{baseUrl}}/rest/musica/6
+
+### Registro de un nuevo usuario de prueba
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "nuevo_user",
+  "password": "password123",
+  "nombre": "Nuevo Usuario",
+  "email": "nuevo@example.com"
+}
+
+### Logout de admin
+POST {{baseUrl}}/auth/logout
