@@ -3,6 +3,7 @@ package org.example.practicaexamen.data.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -31,6 +32,7 @@ public class UserEntity {
     private String nombre;
 
     private String codigoActivacion;
+    private LocalDateTime codigoActivacionExpiraEn;
     private Boolean activado;
 
     @ManyToMany(fetch = FetchType.EAGER)

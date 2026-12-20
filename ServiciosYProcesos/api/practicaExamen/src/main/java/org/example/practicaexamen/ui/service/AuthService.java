@@ -6,10 +6,12 @@ import org.example.practicaexamen.data.UserRepository;
 import org.example.practicaexamen.data.model.RolesEntity;
 import org.example.practicaexamen.data.model.UserEntity;
 import org.example.practicaexamen.ui.dto.RegisterRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -22,22 +24,41 @@ public class AuthService {
     public static final String SESSION_USERNAME = "username";
     public static final String SESSION_ROLES = "roles";
 
+    // Alternativa sin @Value (si la usas, quita activacionMinutos del campo, constructor y this.activacionMinutos):
+    // private static final long ACTIVACION_MINUTOS = 15;
+
     private final UserRepository userRepository;
     private final RolesRepository rolesRepository;
     private final PasswordEncoder passwordEncoder;
     private final MailService mailService;
+    private final long activacionMinutos;
 
     public AuthService(
             UserRepository userRepository,
             RolesRepository rolesRepository,
             PasswordEncoder passwordEncoder,
-            MailService mailService
+            MailService mailService,
+            @Value("${app.auth.activacion-minutos:15}") long activacionMinutos
     ) {
         this.userRepository = userRepository;
         this.rolesRepository = rolesRepository;
         this.passwordEncoder = passwordEncoder;
         this.mailService = mailService;
+        this.activacionMinutos = activacionMinutos;
     }
+
+    // Constructor alternativo con static:
+    // public AuthService(
+    //         UserRepository userRepository,
+    //         RolesRepository rolesRepository,
+    //         PasswordEncoder passwordEncoder,
+    //         MailService mailService
+    // ) {
+    //     this.userRepository = userRepository;
+    //     this.rolesRepository = rolesRepository;
+    //     this.passwordEncoder = passwordEncoder;
+    //     this.mailService = mailService;
+    // }
 
     @Transactional
     public UserEntity register(RegisterRequest req) {
@@ -52,6 +73,9 @@ public class AuthService {
                 .orElseThrow(() -> new IllegalStateException("No existe ROLE_USER en la tabla roles"));
 
         String codigo = UUID.randomUUID().toString();
+        LocalDateTime expiraEn = LocalDateTime.now().plusMinutes(activacionMinutos);
+        // Alternativa con static:
+        // LocalDateTime expiraEn = LocalDateTime.now().plusMinutes(ACTIVACION_MINUTOS);
 
         UserEntity user = new UserEntity();
         user.setName(req.name());
@@ -60,6 +84,7 @@ public class AuthService {
         user.setNombre(req.nombre());
         user.setActivado(false);
         user.setCodigoActivacion(codigo);
+        user.setCodigoActivacionExpiraEn(expiraEn);
         user.setRoles(Set.of(rolUser));
 
         UserEntity guardado = userRepository.save(user);
@@ -75,8 +100,14 @@ public class AuthService {
 
         return userRepository.findByCodigoActivacion(codigo)
                 .map(user -> {
+                    LocalDateTime expiraEn = user.getCodigoActivacionExpiraEn();
+                    if (expiraEn == null || LocalDateTime.now().isAfter(expiraEn)) {
+                        return false;
+                    }
+
                     user.setActivado(true);
                     user.setCodigoActivacion(null);
+                    user.setCodigoActivacionExpiraEn(null);
                     userRepository.save(user);
                     return true;
                 })

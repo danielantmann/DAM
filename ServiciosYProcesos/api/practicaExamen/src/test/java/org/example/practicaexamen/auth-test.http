@@ -36,3 +36,43 @@ Cookie: {{userSession}}
 ### 5. Logout
 POST http://localhost:8080/auth/logout
 Cookie: {{userSession}}
+
+### ==========================================
+### ACTIVACIÓN Y CADUCIDAD
+### ==========================================
+
+### 1. Registrar usuario de prueba de activación
+# @name registerJuan
+POST http://localhost:8080/auth/register
+Content-Type: application/json
+
+{
+  "name": "juan",
+  "password": "juan123",
+  "email": "test@test.com",
+  "nombre": "juan"
+}
+
+### 2. Intentar login ANTES de activar (debe fallar)
+POST http://localhost:8080/auth/login
+Content-Type: application/json
+
+{
+  "name": "juan",
+  "password": "juan123"
+}
+
+### 3. Activar con el UUID real de MailHog (cambia CODIGO_AQUI)
+GET http://localhost:8080/auth/activar?codigo=CODIGO_AQUI
+
+### 4. Reusar el mismo UUID tras activar (debe ir a error.html)
+GET http://localhost:8080/auth/activar?codigo=CODIGO_AQUI
+
+### 5. Activar con código inexistente / vacío (debe ir a error.html)
+GET http://localhost:8080/auth/activar?codigo=
+
+
+//Query para probar el tiempo de activacion
+//UPDATE users
+//SET codigo_activacion_expira_en = DATEADD('MINUTE', -1, CURRENT_TIMESTAMP)
+//WHERE name = 'juan';
